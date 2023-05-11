@@ -40,3 +40,9 @@ iniciarCeldas tamanio =map crearCelda ([(x,y)|x<-[1..fst tamanio] , y<-[1..snd t
 inicializarTablero :: Tamanio -> Tablero
 inicializarTablero tamanio = UnTablero {filas=fst tamanio , columnas=snd tamanio, celda=iniciarCeldas tamanio ,cabezal=(1,1)}
 
+
+encontrarCelda cabezal x= cabezal==x
+
+agarrarCelda tablero= find (encontrarCelda (cabezal tablero)) (map ubicacion (celda tablero))
+
+--ponerBolita bolita tablero = agarrarCelda(tablero)

@@ -1,5 +1,6 @@
 module Library where
 import PdePreludat
+import Control.Arrow (Arrow(second))
 
 doble :: Number -> Number
 doble numero = numero + numero
@@ -32,6 +33,10 @@ data Tablero = UnTablero{
     cabezal :: Cabezal
 }deriving (Show, Eq)
 
+crearCelda ubicacion1 = UnaCelda {ubicacion=ubicacion1 , bolitas=[]}
+
+iniciarCeldas tamanio =map crearCelda ([(x,y)|x<-[1..fst tamanio] , y<-[1..snd tamanio]])
+
 inicializarTablero :: Tamanio -> Tablero
-inicializarTablero tamanio = --blablablabla--
+inicializarTablero tamanio = UnTablero {filas=fst tamanio , columnas=snd tamanio, celda=iniciarCeldas tamanio ,cabezal=(1,1)}
 

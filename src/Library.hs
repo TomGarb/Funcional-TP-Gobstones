@@ -29,7 +29,6 @@ data Tablero = UnTablero{
     cabezal :: Cabezal
 }deriving (Show, Eq)
 
---Agregue un contador a la estructura bolitas, ademas las inicialice en 0 en la funcion de inic de celda
 crearCelda :: Ubicacion -> Celda
 crearCelda ubicacion1 = UnaCelda {ubicacion=ubicacion1 , bolitas=[]}
 
@@ -38,7 +37,7 @@ iniciarCeldas tamanio =map crearCelda ([(x,y)|x<-[1..fst tamanio] , y<-[1..snd t
 inicializarTablero :: Tamanio -> Tablero
 inicializarTablero tamanio = UnTablero {filas=fst tamanio , columnas=snd tamanio, celdas=iniciarCeldas tamanio ,cabezal=(1,1)}
 
---Funcion poner
+--Funciones para realizar ponerBolita
 
 agarrarCelda :: Tablero -> Celda
 agarrarCelda tablero = head [ celda | celda <- (celdas tablero), ubicacion celda == (cabezal tablero)]

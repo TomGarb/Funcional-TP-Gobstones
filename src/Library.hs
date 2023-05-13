@@ -47,15 +47,18 @@ agarrarCelda tablero = head [ celda | celda <- (celdas tablero), ubicacion celda
 modificarCelda :: Celda -> Bolita -> Celda
 modificarCelda celda bolita = celda{bolitas = ( (bolitas celda) ++ [bolita] )}
 
---FALTA TERMINAR!!, devuelve la lista original reemplazando la celda actual (la del cabezal) con la celda actualizada
-devolverListaDeCeldasModificada :: [Celda] -> Celda -> [Celda]
-devolverListaDeCeldasModificada lstCeldas celdaAct = []
+--Devuelve true si NO es la celda a actualizar
+noEsLaCelda :: Celda -> Celda -> Bool
+noEsLaCelda celdaOriginal celda 
+    |(ubicacion celdaOriginal) == (ubicacion celda) = False
+    |otherwise = True
 
---VERIFICAR DESPUES DE TERMINAR LA FUNCION devolverListaDeCeldasModificada, seguramente funcione bien
-sumarContadorDeBolitas :: Tablero -> Bolita -> Tablero
-sumarContadorDeBolitas tablero bolita = tablero{celdas = devolverListaDeCeldasModificada ( celdas tablero ) ( modificarCelda (agarrarCelda tablero) bolita) }
+--Devuelve la lista original reemplazando la celda actual (la del cabezal) con la celda actualizada
+devolverListaDeCeldasModificada :: [Celda] -> Celda -> Tablero -> [Celda]
+devolverListaDeCeldasModificada lstCeldas celdaAct tablero = (filter ( noEsLaCelda (agarrarCelda tablero) ) lstCeldas) ++ [celdaAct]
 
+--VERIFICADA ANDA PERFECTO
 ponerBolita :: Bolita -> Tablero -> Tablero
-ponerBolita bolita tablero = sumarContadorDeBolitas tablero bolita
+ponerBolita bolita tablero = tablero{celdas = devolverListaDeCeldasModificada ( celdas tablero ) ( modificarCelda (agarrarCelda tablero) bolita) tablero }
 
 tablerito= UnTablero {filas = 2, columnas = 2, celdas = [UnaCelda {ubicacion = (1,1), bolitas = [Rojo]},UnaCelda {ubicacion = (1,2), bolitas = []},UnaCelda {ubicacion = (2,1), bolitas = []},UnaCelda {ubicacion = (2,2), bolitas = []}], cabezal = (1,1)}

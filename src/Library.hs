@@ -31,6 +31,7 @@ data Tablero = UnTablero{
 }deriving (Show, Eq)
 
 type Sentencia = Tablero -> Tablero
+type Condicion = Tablero -> Bool
 
 crearCelda :: Ubicacion -> Celda
 crearCelda ubicacion1 = UnaCelda {ubicacion=ubicacion1 , bolitas=[]}
@@ -47,7 +48,7 @@ mover direccion tablero
     | puedoMover direccion tablero = tablero{cabezal = moverCabezal direccion (cabezal tablero)}
     | otherwise = tablero
 
-puedoMover :: Direccion -> Tablero -> Bool
+puedoMover :: Direccion -> Condicion
 puedoMover direccion tablero = cabezalNoSaleDeTablero direccion (cabezal tablero) (filas tablero) (columnas tablero)
 
 cabezalNoSaleDeTablero :: Direccion -> Cabezal -> Fila -> Columna -> Bool
@@ -89,7 +90,12 @@ devolverListaDeCeldasModificada :: [Celda] -> Celda -> Tablero -> [Celda]
 devolverListaDeCeldasModificada lstCeldas celdaAct tablero = (filter ( noEsLaCelda (agarrarCelda tablero) ) lstCeldas) ++ [celdaAct]
 
 
--- Funciones para sacar // no contemplamos que NO haya bolita de ese color
+-- Funciones para sacar
+
+sacar :: Bolita -> Sentencia
+sacar bolita tablero 
+    | hayBolita bolita tablero = tablero{celdas = devolverListaDeCeldasModificada ( celdas tablero ) ( sacarBolita (agarrarCelda tablero) bolita) tablero }
+    | otherwise = tablero
 
 agregarNBolitasDelMismoColor :: Number -> Bolita -> [Bolita] -> [Bolita]
 agregarNBolitasDelMismoColor n bolita lstAcortada
@@ -109,13 +115,48 @@ eliminarBolitaDeLaLista lstBolitas bolita
 sacarBolita :: Celda -> Bolita -> Celda
 sacarBolita celda bolita = celda{bolitas = eliminarBolitaDeLaLista ( bolitas celda ) bolita } 
 
-sacar :: Bolita -> Sentencia
-sacar bolita tablero  = tablero{celdas = devolverListaDeCeldasModificada ( celdas tablero ) ( sacarBolita (agarrarCelda tablero) bolita) tablero }
+hayBolita :: Bolita -> Condicion
+hayBolita bolita tablero = elem bolita (bolitas (agarrarCelda tablero))
 
+
+-- Punto 4
+
+--condiciones y sentencias para probar
+c1 tablero = elem Rojo (bolitas (agarrarCelda tablero))
+s1 = sacar Verde 
+s2 = mover Este 
+
+si :: Condicion -> [Sentencia] -> Sentencia
+si condicion sentencias = alternativa condicion sentencias []
+
+sino ::  Condicion -> [Sentencia] -> Sentencia
+sino condicion  = si (not.condicion)
+
+alternativa :: Condicion -> [Sentencia] -> [Sentencia] -> Sentencia
+alternativa condicion unasSentencias otrasSentencias tablero
+    | condicion tablero = aplicarSentencias unasSentencias tablero
+    | otherwise = aplicarSentencias otrasSentencias tablero
+
+
+aplicarSentencias :: [Sentencia] -> Sentencia
+aplicarSentencias sentencias tablero = foldr ($) tablero sentencias
+
+repetir :: Number -> [Sentencia] -> Sentencia
+repetir cantidad sentencias tablero
+    | cantidad < 1 = tablero
+    | otherwise = repetir (cantidad -1) sentencias (aplicarSentencias sentencias tablero)
+
+mientras :: Condicion -> [Sentencia] -> Sentencia
+mientras condicion sentencias tablero 
+    | condicion tablero = mientras condicion sentencias (aplicarSentencias sentencias tablero)
+    | otherwise = tablero
+
+irAlBorde :: Direccion -> Sentencia
+irAlBorde direccion  = mientras (puedoMover direccion) [(mover direccion)]
 
 -- Tableros de prueba
-
 tablerito= inicializarTablero (2,2)
 tablerito2 = poner Rojo (inicializarTablero (2,2))
 tablerito3 = poner Verde tablerito2
+tablerito4 = poner Rojo (inicializarTablero (4,4))
 celda = UnaCelda {ubicacion = (1,2), bolitas = []}

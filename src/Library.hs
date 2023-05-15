@@ -89,21 +89,33 @@ devolverListaDeCeldasModificada :: [Celda] -> Celda -> Tablero -> [Celda]
 devolverListaDeCeldasModificada lstCeldas celdaAct tablero = (filter ( noEsLaCelda (agarrarCelda tablero) ) lstCeldas) ++ [celdaAct]
 
 
--- Funciones para sacar
+-- Funciones para sacar // no contemplamos que NO haya bolita de ese color
 
-sacar :: Bolita -> Sentencia
-sacar bolita tablero 
-    | puedoSacar bolita tablero = tablero{celdas = devolverListaDeCeldasModificada ( celdas tablero ) ( sacarBolita (agarrarCelda tablero) bolita) tablero }
-    | otherwise = tablero
+agregarNBolitasDelMismoColor :: Number -> Bolita -> [Bolita] -> [Bolita]
+agregarNBolitasDelMismoColor n bolita lstAcortada
+    |n == 0 = lstAcortada
+    |otherwise = agregarNBolitasDelMismoColor (n-1) bolita ( lstAcortada ++ [bolita] )
+
+noEsLaBolita :: Bolita -> Bolita -> Bool
+noEsLaBolita bolita bolita2
+    |bolita == bolita2 = False
+    |otherwise = True 
+
+eliminarBolitaDeLaLista :: [Bolita] -> Bolita -> [Bolita]
+eliminarBolitaDeLaLista lstBolitas bolita
+    |length lstBolitas == 1 = []
+    |otherwise = agregarNBolitasDelMismoColor (length (filter (bolita==) lstBolitas) - 1) bolita (filter (noEsLaBolita bolita) lstBolitas )
 
 sacarBolita :: Celda -> Bolita -> Celda
-sacarBolita celda bolita = celda{bolitas = (bolitas celda)}
+sacarBolita celda bolita = celda{bolitas = eliminarBolitaDeLaLista ( bolitas celda ) bolita } 
+
+sacar :: Bolita -> Sentencia
+sacar bolita tablero  = tablero{celdas = devolverListaDeCeldasModificada ( celdas tablero ) ( sacarBolita (agarrarCelda tablero) bolita) tablero }
 
 
-
--- Ver condiciones despues
-puedoSacar bolita tablero = True
+-- Tableros de prueba
 
 tablerito= inicializarTablero (2,2)
 tablerito2 = poner Rojo (inicializarTablero (2,2))
+tablerito3 = poner Verde tablerito2
 celda = UnaCelda {ubicacion = (1,2), bolitas = []}

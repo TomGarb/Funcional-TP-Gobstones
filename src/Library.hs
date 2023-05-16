@@ -177,9 +177,9 @@ tablerito2 = poner Rojo (inicializarTablero (2,2))
 tablerito3 = poner Verde tablerito2
 tablerito4 = poner Rojo (inicializarTablero (4,4))
 celda = UnaCelda {ubicacion = (1,2), bolitas = []}
-tablerito5 = programa [ponerAzul,while1,moverE,alternativa((hayBolita Verde) [moverE,ponerNegro] [moverS,moverE,ponerAzul]),(repetir 15 [ponerAzul,ponerRojo]),moverN,ponerAzul,ponerNegro,ponerNegro,moverN] (inicializarTablero(3,3))
+--tablerito5 = programa [ponerAzul,while1,moverE,alternativa((hayBolita Verde) [moverE,ponerNegro] [moverS,moverE,ponerAzul]),(repetir 15 [ponerAzul,ponerRojo]),moverN,ponerAzul,ponerNegro,ponerNegro,moverN] (inicializarTablero(3,3))
 
-cantidadPelotitas :: Bolita->Condicion
-cantidadPelotitas bolita tablero = length (filter (bolita==) (bolita celda))
+--cantidadPelotitas :: Bolita->Condicion
+--cantidadPelotitas bolita tablero = length (filter (bolita==) (bolita celda))
 
-while1= mientras((cantidadPelotitas Verde) [ponerVerde] )
+--while1= mientras((cantidadPelotitas Verde) [ponerVerde] )

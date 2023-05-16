@@ -5,7 +5,10 @@ import Test.Hspec
 
 correrTests :: IO ()
 correrTests = hspec $ do
-  describe "Test de ejemplo" $ do
-    it "El pdepreludat se instaló correctamente" $ do
-      doble 1 `shouldBe` 2
+  describe "Test de Gobstones" $ do
+    it "Mover" $ do
+     cabezal (mover Este tablerito) `shouldBe` (2,1)
+     cabezal (mover Sur tablerito) `shouldBe` (1,1)
+    it "Poner" $ do
+    hayBolita Rojo (poner Rojo tablerito) `shouldBe` True
 

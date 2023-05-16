@@ -45,11 +45,8 @@ inicializarTablero tamanio = UnTablero {filas=fst tamanio , columnas=snd tamanio
 
 mover :: Direccion -> Sentencia
 mover direccion tablero 
-    | puedoMover direccion tablero = tablero{cabezal = moverCabezal direccion (cabezal tablero)}
+    | puedeMoverse direccion tablero = tablero{cabezal = moverCabezal direccion (cabezal tablero)}
     | otherwise = tablero
-
-puedoMover :: Direccion -> Condicion
-puedoMover direccion tablero = cabezalNoSaleDeTablero direccion (cabezal tablero) (filas tablero) (columnas tablero)
 
 cabezalNoSaleDeTablero :: Direccion -> Cabezal -> Fila -> Columna -> Bool
 cabezalNoSaleDeTablero direccion (x,y) filas columnas
@@ -115,10 +112,6 @@ eliminarBolitaDeLaLista lstBolitas bolita
 sacarBolita :: Celda -> Bolita -> Celda
 sacarBolita celda bolita = celda{bolitas = eliminarBolitaDeLaLista ( bolitas celda ) bolita } 
 
-hayBolita :: Bolita -> Condicion
-hayBolita bolita tablero = elem bolita (bolitas (agarrarCelda tablero))
-
-
 -- Punto 4
 
 --condiciones y sentencias para probar
@@ -146,40 +139,58 @@ sino condicion  = si (not.condicion)
 
 alternativa :: Condicion -> [Sentencia] -> [Sentencia] -> Sentencia
 alternativa condicion unasSentencias otrasSentencias tablero
-    | condicion tablero = aplicarSentencias unasSentencias tablero
-    | otherwise = aplicarSentencias otrasSentencias tablero
-
-
-aplicarSentencias :: [Sentencia] -> Sentencia
-aplicarSentencias sentencias tablero = foldr ($) tablero sentencias
+    | condicion tablero = programa unasSentencias tablero
+    | otherwise = programa otrasSentencias tablero
 
 repetir :: Number -> [Sentencia] -> Sentencia
 repetir cantidad sentencias tablero
     | cantidad < 1 = tablero
-    | otherwise = repetir (cantidad -1) sentencias (aplicarSentencias sentencias tablero)
+    | otherwise = repetir (cantidad -1) sentencias (programa sentencias tablero)
 
 mientras :: Condicion -> [Sentencia] -> Sentencia
 mientras condicion sentencias tablero 
-    | condicion tablero = mientras condicion sentencias (aplicarSentencias sentencias tablero)
+    | condicion tablero = mientras condicion sentencias (programa sentencias tablero)
     | otherwise = tablero
 
 irAlBorde :: Direccion -> Sentencia
-irAlBorde direccion  = mientras (puedoMover direccion) [(mover direccion)]
+irAlBorde direccion  = mientras (puedeMoverse direccion) [(mover direccion)]
+
+-- Punto 5
+puedeMoverse :: Direccion -> Condicion
+puedeMoverse direccion tablero = cabezalNoSaleDeTablero direccion (cabezal tablero) (filas tablero) (columnas tablero)
+
+hayBolita :: Bolita -> Condicion
+hayBolita bolita tablero = elem bolita (bolitas (agarrarCelda tablero))
+
+cantidadDeBolitas :: Bolita -> Tablero -> Number
+cantidadDeBolitas bolita tablero = length (filter (== bolita) (bolitas (agarrarCelda tablero)))
 
 --Punto 6
 
 programa :: [Sentencia] -> Sentencia
-programa sentencias tablero = aplicarSentencias sentencias tablero
+programa sentencias tablero = foldl (flip ($)) tablero sentencias
+
+-- Punto 7
+
+tableroPrueba = inicializarTablero (3,3)
+
+codigo :: [Sentencia]
+codigo = [moverN, 
+    ponerNegro, 
+    ponerNegro, 
+    ponerAzul,
+     moverN, 
+    (repetir 15 [poner Rojo, poner Azul]),
+    (alternativa (hayBolita Verde) [moverE, ponerNegro] [moverS, moverE, ponerAzul]),
+    moverE, 
+    (mientras ((<=9).(cantidadDeBolitas Verde)) [ponerVerde]), 
+    ponerAzul]
+
 
 -- Tableros de prueba
 tablerito= inicializarTablero (2,2)
 tablerito2 = poner Rojo (inicializarTablero (2,2))
 tablerito3 = poner Verde tablerito2
 tablerito4 = poner Rojo (inicializarTablero (4,4))
+tablerito5 = poner Rojo (tablerito4)
 celda = UnaCelda {ubicacion = (1,2), bolitas = []}
---tablerito5 = programa [ponerAzul,while1,moverE,alternativa((hayBolita Verde) [moverE,ponerNegro] [moverS,moverE,ponerAzul]),(repetir 15 [ponerAzul,ponerRojo]),moverN,ponerAzul,ponerNegro,ponerNegro,moverN] (inicializarTablero(3,3))
-
---cantidadPelotitas :: Bolita->Condicion
---cantidadPelotitas bolita tablero = length (filter (bolita==) (bolita celda))
-
---while1= mientras((cantidadPelotitas Verde) [ponerVerde] )

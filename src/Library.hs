@@ -1,4 +1,5 @@
 module Library where
+--module Visualizador where
 import PdePreludat
 import Control.Arrow (Arrow(second))
 
@@ -132,10 +133,10 @@ moverS = mover Sur
 moverN = mover Norte
 
 si :: Condicion -> [Sentencia] -> Sentencia
-si condicion sentencias = alternativa condicion sentencias []
+si condicion sentencias tablero = alternativa condicion sentencias [] tablero
 
 sino ::  Condicion -> [Sentencia] -> Sentencia
-sino condicion  = si (not.condicion)
+sino condicion sentencias tablero = si (not.condicion) sentencias tablero
 
 alternativa :: Condicion -> [Sentencia] -> [Sentencia] -> Sentencia
 alternativa condicion unasSentencias otrasSentencias tablero
@@ -172,8 +173,6 @@ programa sentencias tablero = foldl (flip ($)) tablero sentencias
 
 -- Punto 7
 
-tableroPrueba = inicializarTablero (3,3)
-
 codigo :: [Sentencia]
 codigo = [moverN, 
     ponerNegro, 
@@ -188,9 +187,115 @@ codigo = [moverN,
 
 
 -- Tableros de prueba
+tableroPrueba = inicializarTablero (3,3)
 tablerito= inicializarTablero (2,2)
 tablerito2 = poner Rojo (inicializarTablero (2,2))
 tablerito3 = poner Verde tablerito2
 tablerito4 = poner Rojo (inicializarTablero (4,4))
 tablerito5 = poner Rojo (tablerito4)
 celda = UnaCelda {ubicacion = (1,2), bolitas = []}
+
+
+
+---------------------------------------
+-- Interfaz para adaptar a cada solucion
+
+--type Tablero = 
+--type Celda = 
+
+cantColumnas::Tablero -> Number
+cantColumnas = columnas
+
+cantFilas::Tablero -> Number
+cantFilas = filas
+
+bolitasDeColor :: Bolita -> Celda -> [Bolita]
+bolitasDeColor bolita celda = filter (== bolita) (bolitas celda)
+
+cantBolitas::Color -> Celda -> Number
+cantBolitas color celda = length (bolitasDeColor color celda)
+
+celdaEnPosicion :: (Number, Number) -> Tablero -> Celda
+celdaEnPosicion (x,y) tablero = head [ celda | celda <- (celdas tablero), ubicacion celda == (x,y)]
+
+celdaEn::Number->Number->Tablero->Celda
+celdaEn fila columna tablero = celdaEnPosicion (columna,fila) tablero
+
+type Color = Bolita
+icono Rojo =  "R"
+icono Negro = "N"
+icono Verde = "V"
+icono Azul =  "A"
+
+---------------------------------------
+
+salida:: Tablero -> IO ()
+salida  = putStr.mostrarTablero
+
+mostrarTablero:: Tablero -> String
+mostrarTablero tablero = 
+    espacios anchoEncabezado ++ lineaTitulo (cantColumnas tablero) ++ saltoLinea ++
+    espacios anchoEncabezado ++ lineaSeparador (cantColumnas tablero) ++ saltoLinea ++
+    concatMap (mostrarFila tablero) (reverse [1..cantFilas tablero]) ++
+    espacios anchoEncabezado ++ lineaTitulo (cantColumnas tablero) ++ saltoLinea
+
+borde :: String
+borde = "|"
+saltoLinea :: String
+saltoLinea = "\n"
+espacio :: String
+espacio = " "
+raya :: String
+raya = "-"
+
+anchoCelda :: Number
+anchoCelda = 5
+anchoColumna :: Number
+anchoColumna = 2 * anchoCelda + 1
+anchoEncabezado :: Number
+anchoEncabezado = anchoCelda - 3
+
+espacios :: Number -> String
+espacios n = take n (cycle espacio)
+rayas :: Number -> String
+rayas n = take n (cycle raya)
+
+encabezadoColumna :: Number -> String
+encabezadoColumna n = mostrarCentrado (show n) anchoColumna ++ espacio
+
+lineaTitulo :: Number -> String
+lineaTitulo cant = espacio ++ concatMap encabezadoColumna [1.. cant] ++ espacio
+
+fila f tablero = map (\c -> celdaEn f c tablero) [1.. cantColumnas tablero]
+
+filas2 tablero = map (flip fila tablero) [1.. cantFilas tablero]
+
+mostrarFila:: Tablero -> Number -> String
+mostrarFila tablero f = 
+    espacios anchoEncabezado ++ lineaBolitas Azul Negro celdas ++ saltoLinea ++
+    espacios anchoEncabezado ++ lineaDescripcion Azul Negro celdas ++ saltoLinea ++
+    mostrarCentrado (show f) anchoEncabezado ++ lineaBolitas Rojo Verde celdas ++ mostrarCentrado (show f) anchoEncabezado ++ saltoLinea ++
+    espacios anchoEncabezado ++ lineaDescripcion Rojo Verde celdas ++ saltoLinea ++
+    espacios anchoEncabezado ++ lineaSeparador (length celdas) ++ saltoLinea
+        where celdas = filas2 tablero !! (f-1)
+lineaBolitas color1 color2 celdas = borde ++ concatMap (mostrarDosBolitas color1 color2) celdas
+
+mostrarDosBolitas :: Color -> Color -> Celda -> String
+mostrarDosBolitas color1 color2 celda = mostrarBolita color1 celda ++ espacio ++ mostrarBolita color2 celda ++ borde 
+
+mostrarBolita color celda 
+ | cantBolitas color celda == 0 = espacios anchoCelda
+ | otherwise = mostrarCentrado (icono color) anchoCelda
+
+lineaDescripcion color1 color2 celdas = borde ++ concatMap (mostrarDosDescripciones color1 color2) celdas
+
+mostrarDosDescripciones color1 color2 celda = mostrarDescripcion color1 celda ++ espacio ++ mostrarDescripcion color2 celda ++ borde
+
+mostrarDescripcion color celda 
+ | cantBolitas color celda == 0 = espacios anchoCelda
+ | otherwise = mostrarCentrado (show (cantBolitas color celda)) anchoCelda
+
+mostrarCentrado leyenda ancho = espacios (libre `div` 2) ++ leyenda ++ espacios (libre - libre `div` 2)
+  where libre = ancho - length leyenda
+
+lineaSeparador cant = borde ++ concatMap (const (rayas anchoColumna ++ borde)) [1..cant]

@@ -123,8 +123,20 @@ hayBolita bolita tablero = elem bolita (bolitas (agarrarCelda tablero))
 
 --condiciones y sentencias para probar
 c1 tablero = elem Rojo (bolitas (agarrarCelda tablero))
-s1 = sacar Verde 
-s2 = mover Este 
+
+sacarVerde = sacar Verde 
+ponerNegro = poner Negro
+ponerRojo = poner Rojo
+ponerAzul = poner Azul
+sacarRojo = sacar Rojo
+sacarAzul = sacar Azul
+sacarNegro = sacar Negro
+ponerVerde = poner Verde
+
+moverE = mover Este
+moverO = mover Oeste
+moverS = mover Sur
+moverN = mover Norte
 
 si :: Condicion -> [Sentencia] -> Sentencia
 si condicion sentencias = alternativa condicion sentencias []
@@ -154,9 +166,20 @@ mientras condicion sentencias tablero
 irAlBorde :: Direccion -> Sentencia
 irAlBorde direccion  = mientras (puedoMover direccion) [(mover direccion)]
 
+--Punto 6
+
+programa :: [Sentencia] -> Sentencia
+programa sentencias tablero = aplicarSentencias sentencias tablero
+
 -- Tableros de prueba
 tablerito= inicializarTablero (2,2)
 tablerito2 = poner Rojo (inicializarTablero (2,2))
 tablerito3 = poner Verde tablerito2
 tablerito4 = poner Rojo (inicializarTablero (4,4))
 celda = UnaCelda {ubicacion = (1,2), bolitas = []}
+tablerito5 = programa [ponerAzul,while1,moverE,alternativa((hayBolita Verde) [moverE,ponerNegro] [moverS,moverE,ponerAzul]),(repetir 15 [ponerAzul,ponerRojo]),moverN,ponerAzul,ponerNegro,ponerNegro,moverN] (inicializarTablero(3,3))
+
+cantidadPelotitas :: Bolita->Condicion
+cantidadPelotitas bolita tablero = length (filter (bolita==) (bolita celda))
+
+while1= mientras((cantidadPelotitas Verde) [ponerVerde] )

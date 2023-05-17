@@ -58,10 +58,10 @@ cabezalNoSaleDeTablero direccion (x,y) filas columnas
 
 moverCabezal :: Direccion -> Cabezal -> Cabezal
 moverCabezal direccion (x,y)
-    | direccion == Norte = (x,y+1)
-    | direccion == Este = (x+1,y)
-    | direccion == Oeste = (x-1,y)
-    | direccion == Sur = (x,y-1)
+    | direccion == Norte = (x+1,y)
+    | direccion == Este = (x,y+1)
+    | direccion == Oeste = (x,y-1)
+    | direccion == Sur = (x-1,y)
 
 
 --Funciones para realizar ponerBolita
@@ -69,11 +69,10 @@ moverCabezal direccion (x,y)
 poner :: Bolita -> Sentencia
 poner bolita tablero = tablero{celdas = devolverListaDeCeldasModificada ( celdas tablero ) ( modificarCelda (agarrarCelda tablero) bolita) tablero }
 
-
 agarrarCelda :: Tablero -> Celda
 agarrarCelda tablero = head [ celda | celda <- (celdas tablero), ubicacion celda == (cabezal tablero)]
 
---Devuelve la celda con la lista de bolitas ya modificada, VERIFICADA ANDA BIEN
+--Devuelve la celda con la lista de bolitas ya modificada
 modificarCelda :: Celda -> Bolita -> Celda
 modificarCelda celda bolita = celda{bolitas = ( bolita:(bolitas celda))}
 
@@ -89,7 +88,6 @@ devolverListaDeCeldasModificada lstCeldas celdaAct tablero = (filter ( noEsLaCel
 
 
 -- Funciones para sacar
-
 sacar :: Bolita -> Sentencia
 sacar bolita tablero 
     | hayBolita bolita tablero = tablero{celdas = devolverListaDeCeldasModificada ( celdas tablero ) ( sacarBolita (agarrarCelda tablero) bolita) tablero }

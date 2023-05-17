@@ -10,12 +10,25 @@ correrTests = hspec $ do
      ubicacion (agarrarCelda tablerito) `shouldBe` (1,1)
   describe "Punto 2" $ do
     it "El tablero se inicia correctamente" $ do
-      
+      cantFilas (inicializarTablero (2,2)) `shouldBe` 2
+      cantColumnas (inicializarTablero (2,2)) `shouldBe` 2
+      cabezal (inicializarTablero (2,2)) `shouldBe` (1,1)
+  describe "Punto 3" $ do
     it "El cabezal se mueve al Este y al Norte" $ do
      cabezal (mover Este tablerito) `shouldBe` (1,2)
      cabezal (mover Norte tablerito) `shouldBe` (2,1)
-    it "Se puede poner una bola roja al tablero" $ do
+    it "Las bolitas se agregan correctamente" $ do
      hayBolita Rojo (poner Rojo tablerito) `shouldBe` True
-    it "Se puede sacar una bolita del tablero" $ do
+    it "Las bolitas se sacan correctamente" $ do
      hayBolita Rojo (sacar Rojo tablerito4) `shouldBe` False
-   
+  describe "Punto 5" $ do
+    it "El cabezal no se cae del tablero" $ do
+      puedeMoverse Sur tablerito `shouldBe` False
+      puedeMoverse Norte tablerito `shouldBe` True
+      puedeMoverse Oeste tablerito `shouldBe` False
+    it "Hay bolita roja en el tablero" $ do
+      hayBolita Rojo tablerito4 `shouldBe` True
+    it "Las bolitas se cuentan bien" $ do
+      cantBolitas 
+
+      

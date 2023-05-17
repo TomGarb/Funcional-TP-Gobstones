@@ -51,10 +51,10 @@ mover direccion tablero
 
 cabezalNoSaleDeTablero :: Direccion -> Cabezal -> Fila -> Columna -> Bool
 cabezalNoSaleDeTablero direccion (x,y) filas columnas
-    | direccion == Norte  = y < columnas
-    | direccion == Este = x < filas
-    | direccion == Oeste = x > 1
-    | direccion == Sur = y > 1
+    | direccion == Norte = x < filas
+    | direccion == Este = y < columnas
+    | direccion == Oeste = y > 1
+    | direccion == Sur = x > 1
 
 moverCabezal :: Direccion -> Cabezal -> Cabezal
 moverCabezal direccion (x,y)
@@ -70,7 +70,7 @@ poner :: Bolita -> Sentencia
 poner bolita tablero = tablero{celdas = devolverListaDeCeldasModificada ( celdas tablero ) ( modificarCelda (agarrarCelda tablero) bolita) tablero }
 
 agarrarCelda :: Tablero -> Celda
-agarrarCelda tablero = head [ celda | celda <- (celdas tablero), ubicacion celda == (cabezal tablero)]
+agarrarCelda tablero = head [ celda | celda <- celdas tablero, ubicacion celda == (cabezal tablero)]
 
 --Devuelve la celda con la lista de bolitas ya modificada
 modificarCelda :: Celda -> Bolita -> Celda

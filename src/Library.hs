@@ -51,17 +51,17 @@ mover direccion tablero
 
 cabezalNoSaleDeTablero :: Direccion -> Cabezal -> Fila -> Columna -> Bool
 cabezalNoSaleDeTablero direccion (x,y) filas columnas
-    | direccion == Sur = x < filas
-    | direccion == Este = y < columnas
-    | direccion == Oeste = y > 1
-    | direccion == Norte = x > 1
+    | direccion == Oeste = x > 1
+    | direccion == Norte = y < columnas
+    | direccion == Sur = y > 1
+    | direccion == Este = x < filas
 
 moverCabezal :: Direccion -> Cabezal -> Cabezal
 moverCabezal direccion (x,y)
-    | direccion == Norte = (x-1,y)
-    | direccion == Este = (x,y+1)
-    | direccion == Oeste = (x,y-1)
-    | direccion == Sur = (x+1,y)
+    | direccion == Norte = (x,y+1)
+    | direccion == Este = (x+1,y)
+    | direccion == Oeste = (x-1,y)
+    | direccion == Sur = (x,y-1)
 
 
 --Funciones para realizar ponerBolita
